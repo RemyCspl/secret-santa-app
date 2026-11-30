@@ -1,0 +1,44 @@
+
+{% extends "base.html" %}
+
+{% block title %}Résultats - Secret Santa{% endblock %}
+
+{% block content %}
+
+<h2>Résultats du tirage 🎁</h2>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p class="{{ category }}">{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+{% if results %}
+
+    <p>Voici les résultats anonymisés :</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Donneur</th>
+                <th>Destinataire</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for giver, recipient in results.items() %}
+                <tr>
+                    <td>{{ giver }}</td>
+                    <td>{{ recipient }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+{% else %}
+
+    <p>Aucun tirage disponible.</p>
+
+{% endif %}
+
+{% endblock %}

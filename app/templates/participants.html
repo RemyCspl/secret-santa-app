@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Participants - Secret Santa{% endblock %}
+
+{% block content %}
+
+<h2>Gestion des participants</h2>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p class="{{ category }}">{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+<!-- Ajout manuel -->
+<section>
+    <h3>Ajouter un participant</h3>
+
+    <form method="POST" action="{{ url_for('main.participants') }}">
+        <input
+            type="text"
+            name="name"
+            placeholder="Prénom"
+            required
+        >
+
+        <button type="submit">Ajouter</button>
+    </form>
+</section>
+
+<!-- Import CSV -->
+<section>
+    <h3>Importer des participants</h3>
+
+    <form
+        method="POST"
+        action="{{ url_for('main.import_csv') }}"
+        enctype="multipart/form-data"
+    >
+        <input
+            type="file"
+            name="file"
+            accept=".csv"
+            required
+        >
+
+        <button type="submit">Importer</button>
+    </form>
+</section>
+
+<!-- Liste des participants -->
+<section>
+    <h3>Liste des participants ({{ participants|length }})</h3>
+
+    {% if participants %}
+
+        <ul>
+            {% for participant in participants %}
+                <li>
+                    {{ participant }}
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('main.delete_participant', name=participant) }}"
+                        style="display:inline"
+                    >
+                        <button type="submit">Supprimer</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+
+    {% else %}
+        <p>Aucun participant enregistré.</p>
+    {% endif %}
+
+</section>
+
+
+<section>
+    <h3>Lancer le tirage au sort</h3>
+
+    {% if participants|length >= 2 %}
+
+        <form method="POST" action="{{ url_for('main.draw') }}">
+            <button type="submit">
+                🎁 Lancer le tirage
+            </button>
+        </form>
+
+    {% else %}
+
+        <p>
+            Il faut au moins deux participants
+            pour lancer le tirage.
+        </p>
+
+    {% endif %}
+</section>
+
+
+{% endblock %}
