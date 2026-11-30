@@ -4,7 +4,8 @@ from flask import (
     request,
     redirect,
     url_for,
-    flash
+    flash,
+    session
 )
 
 from app.services.participants import (
@@ -22,6 +23,11 @@ from app.services.draw import (
 
 from app.services.anonymization import generate_anonymous_numbers
 
+from functools import wraps
+
+from app.services.auth import authenticate
+
+
 main = Blueprint("main", __name__)
 
 
@@ -29,8 +35,21 @@ main = Blueprint("main", __name__)
 def index():
     return render_template("index.html")
 
+def admin_required(function):
+
+    @wraps(function)
+    def decorated_function(*args, **kwargs):
+
+        if not session.get("admin_logged_in"):
+            flash("Connexion administrateur requise.", "error")
+            return redirect(url_for("main.login"))
+
+        return function(*args, **kwargs)
+
+    return decorated_function
 
 @main.route("/participants", methods=["GET", "POST"])
+@admin_required
 def participants():
 
     if request.method == "POST":
@@ -53,6 +72,7 @@ def participants():
 
 
 @main.route("/participants/import", methods=["POST"])
+@admin_required
 def import_csv():
 
     uploaded_file = request.files.get("file")
@@ -77,6 +97,7 @@ def import_csv():
 
 
 @main.route("/participants/delete/<name>", methods=["POST"])
+@admin_required
 def delete_participant(name):
 
     try:
@@ -89,6 +110,7 @@ def delete_participant(name):
 
 
 @main.route("/draw", methods=["POST"])
+@admin_required
 def draw():
 
     participants_list = load_participants()
@@ -122,4 +144,67 @@ def results():
         "results.html",
         results=draw_data.get("anonymous_results")
         if draw_data else None
+    )
+
+@main.route("/login", methods=["GET", "POST"])
+def login():
+
+    if session.get("admin_logged_in"):
+        return redirect(url_for("main.admin_dashboard"))
+
+    if request.method == "POST":
+
+        username = request.form.get("username", "")
+        password = request.form.get("password", "")
+
+        if authenticate(username, password):
+
+            session.clear()
+            session["admin_logged_in"] = True
+
+            return redirect(url_for("main.admin_dashboard"))
+
+        flash("Identifiants incorrects.", "error")
+
+    return render_template("login.html")
+
+
+@main.route("/logout", methods=["POST"])
+def logout():
+
+    session.clear()
+
+    flash("Vous avez été déconnecté.", "success")
+
+    return redirect(url_for("main.index"))
+
+
+@main.route("/admin")
+@admin_required
+def admin_dashboard():
+
+    participants_list = load_participants()
+    draw_data = load_draw()
+
+    return render_template(
+        "admin.html",
+        participants=participants_list,
+        draw_exists=draw_data is not None
+    )
+
+@main.route("/admin/results")
+@admin_required
+def admin_results():
+
+    draw_data = load_draw()
+
+    if not draw_data:
+        flash("Aucun tirage disponible.", "error")
+        return redirect(url_for("main.admin_dashboard"))
+
+    return render_template(
+        "admin_results.html",
+        results=draw_data.get("results", {}),
+        correspondence=draw_data.get("correspondence", {}),
+        anonymous_results=draw_data.get("anonymous_results", {})
     )

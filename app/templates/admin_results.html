@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Résultats administrateur{% endblock %}
+
+{% block content %}
+
+<h2>Résultats complets du tirage 🎁</h2>
+
+<h3>Correspondance des numéros</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Participant</th>
+            <th>Numéro</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for name, number in correspondence.items() %}
+            <tr>
+                <td>{{ name }}</td>
+                <td>{{ number }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Attributions nominatives</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Donneur</th>
+            <th>Destinataire</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for giver, recipient in results.items() %}
+            <tr>
+                <td>{{ giver }}</td>
+                <td>{{ recipient }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Attributions anonymisées</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Donneur</th>
+            <th>Destinataire</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for giver, recipient in anonymous_results.items() %}
+            <tr>
+                <td>{{ giver }}</td>
+                <td>{{ recipient }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{{ url_for('main.admin_dashboard') }}">
+    Retour au tableau de bord
+</a>
+
+{% endblock %}

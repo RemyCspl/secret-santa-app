@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Connexion - Secret Santa{% endblock %}
+
+{% block content %}
+
+<h2>Connexion administrateur 🔐</h2>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p class="{{ category }}">{{ message }}</p>
+    {% endfor %}
+{% endwith %}
+
+<form method="POST">
+
+    <div>
+        <label>Identifiant</label>
+        <input
+            type="text"
+            name="username"
+            required
+        >
+    </div>
+
+    <div>
+        <label>Mot de passe</label>
+        <input
+            type="password"
+            name="password"
+            required
+        >
+    </div>
+
+    <button type="submit">
+        Se connecter
+    </button>
+
+</form>
+
+{% endblock %}

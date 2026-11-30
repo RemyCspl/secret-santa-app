@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Fichier contenant le mot de passe administrateur
+generate_password.py

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Administration - Secret Santa{% endblock %}
+
+{% block content %}
+
+<h2>Tableau de bord administrateur</h2>
+
+<h3>Gestion des participants</h3>
+
+<p>
+    Participants enregistrés :
+    {{ participants|length }}
+</p>
+
+<a href="{{ url_for('main.participants') }}">
+    Gérer les participants
+</a>
+
+<hr>
+
+<h3>Gestion du tirage</h3>
+
+{% if draw_exists %}
+
+    <p>Un tirage existe actuellement.</p>
+
+    <a href="{{ url_for('main.admin_results') }}">
+        Consulter les résultats complets
+    </a>
+
+{% else %}
+
+    <p>Aucun tirage n'a encore été effectué.</p>
+
+{% endif %}
+
+<hr>
+
+<form method="POST" action="{{ url_for('main.logout') }}">
+    <button type="submit">Se déconnecter</button>
+</form>
+
+{% endblock %}
