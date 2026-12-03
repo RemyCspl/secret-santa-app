@@ -1,23 +1,34 @@
 {
     "results": {
-        "Julie": "Jacques",
-        "Pierre": "Lucas",
-        "Paul": "Pierre",
-        "Jacques": "Paul",
-        "Lucas": "Julie"
+        "Cassandre": "Wendy",
+        "Margot": "Cassandre",
+        "Wendy": "Margot",
+        "Aurélien": "André",
+        "André": "Laetitia",
+        "Laetitia": "Aurélien"
     },
     "correspondence": {
-        "Julie": 2,
-        "Pierre": 4,
-        "Paul": 1,
-        "Jacques": 5,
-        "Lucas": 3
+        "Cassandre": 1,
+        "Margot": 5,
+        "Wendy": 2,
+        "Aurélien": 4,
+        "André": 3,
+        "Laetitia": 6
     },
     "anonymous_results": {
+        "1": 2,
+        "5": 1,
         "2": 5,
         "4": 3,
-        "1": 4,
-        "5": 1,
-        "3": 2
+        "3": 6,
+        "6": 4
+    },
+    "access_tokens": {
+        "V4NTvIyssRhmtknQ3GED5Z3YkGL2oJB77hXN7yl3LxI": "Cassandre",
+        "_jrOtX4gIeZntpBVRYnYo42GGco3NiBUpLvl7w0FQgI": "Margot",
+        "qc4o0qJ4zuYNVG8VXzFVFmtpTTnAY6EF9Q19fN6kz4E": "Wendy",
+        "059iNgWHMQfhtFnwf6LUNL_5eSyuyk-L0jOD_sNZRlU": "Aurélien",
+        "JYZermHGRYfZgksunCVb3OwYZFkQSEaLvjYneUJOl_M": "André",
+        "RpxqJNO_lg-uqX1cub2v3gYS32Wl-lHJBzWCOMNH0L4": "Laetitia"
     }
 }

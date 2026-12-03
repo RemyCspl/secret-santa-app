@@ -26,31 +26,20 @@ def generate_draw(participants):
     return dict(zip(participants, recipients))
 
 
-def save_draw(results, correspondence):
+def save_draw(results, correspondence, access_tokens):
+    anonymous_results = anonymize_draw(results, correspondence)
 
-    anonymous_results = anonymize_draw(
-        results,
-        correspondence
-    )
-
-    DRAW_FILE.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    DRAW_FILE.parent.mkdir(parents=True, exist_ok=True)
 
     data = {
         "results": results,
         "correspondence": correspondence,
-        "anonymous_results": anonymous_results
+        "anonymous_results": anonymous_results,
+        "access_tokens": access_tokens
     }
 
     with open(DRAW_FILE, "w", encoding="utf-8") as file:
-        json.dump(
-            data,
-            file,
-            indent=4,
-            ensure_ascii=False
-        )
+        json.dump(data, file, indent=4, ensure_ascii=False)
 
 
 def load_draw():

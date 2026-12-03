@@ -224,3 +224,6 @@ __marimo__/
 
 # Fichier contenant le mot de passe administrateur
 generate_password.py
+
+data/draw.json
+data/participants.json

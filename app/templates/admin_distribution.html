@@ -1,0 +1,56 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Distribution des résultats</h1>
+
+<p>Voici les liens individuels à transmettre aux participants.</p>
+
+{% if links %}
+
+    {% for link in links %}
+
+        <div class="distribution-item">
+
+            <h3>{{ link.name }}</h3>
+
+            <input
+                type="text"
+                value="{{ link.url }}"
+                readonly
+                id="link-{{ loop.index }}"
+            >
+
+            <button
+                type="button"
+                onclick="copyLink('link-{{ loop.index }}')"
+            >
+                Copier le lien
+            </button>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>Aucun lien disponible.</p>
+
+{% endif %}
+
+<script>
+    function copyLink(id) {
+        const input = document.getElementById(id);
+
+        navigator.clipboard.writeText(input.value)
+            .then(() => {
+                alert("Lien copié !");
+            })
+            .catch(() => {
+                alert("Impossible de copier le lien.");
+            });
+    }
+</script>
+
+{% endblock %}

@@ -27,6 +27,8 @@ from functools import wraps
 
 from app.services.auth import authenticate
 
+from app.services.distribution import generate_access_tokens, get_gift_for_token
+
 
 main = Blueprint("main", __name__)
 
@@ -122,7 +124,9 @@ def draw():
             participants_list
         )
 
-        save_draw(results, correspondence)
+        access_tokens = generate_access_tokens(participants_list)
+        
+        save_draw(results, correspondence, access_tokens)
 
         flash(
             "Le tirage anonymisé a été généré avec succès !",
@@ -207,4 +211,51 @@ def admin_results():
         results=draw_data.get("results", {}),
         correspondence=draw_data.get("correspondence", {}),
         anonymous_results=draw_data.get("anonymous_results", {})
+    )
+
+@main.route("/gift/<token>")
+def individual_result(token):
+    draw_data = load_draw()
+
+    if not draw_data:
+        flash("Aucun tirage n'a été effectué.", "error")
+        return redirect(url_for("main.index"))
+
+    recipient = get_gift_for_token(draw_data, token)
+
+    if recipient is None:
+        flash("Ce lien est invalide.", "error")
+        return redirect(url_for("main.index"))
+
+    return render_template(
+        "gift.html",
+        recipient=recipient
+    )
+
+@main.route("/admin/distribution")
+@admin_required
+def admin_distribution():
+    draw_data = load_draw()
+
+    if not draw_data:
+        flash("Aucun tirage n'a été effectué.", "error")
+        return redirect(url_for("main.admin"))
+
+    access_tokens = draw_data.get("access_tokens", {})
+
+    links = []
+
+    for token, giver in access_tokens.items():
+        links.append({
+            "name": giver,
+            "url": url_for(
+                "main.individual_result",
+                token=token,
+                _external=True
+            )
+        })
+
+    return render_template(
+        "admin_distribution.html",
+        links=links
     )
