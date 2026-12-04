@@ -31,13 +31,15 @@ def load_participants():
         if isinstance(participant, str):
             normalized_participants.append({
                 "prenom": participant,
-                "email": ""
+                "email": "",
+                "telephone": ""
             })
 
         else:
             normalized_participants.append({
                 "prenom": participant.get("prenom", ""),
-                "email": participant.get("email", "")
+                "email": participant.get("email", ""),
+                "telephone": participant.get("telephone", "")
             })
 
     return normalized_participants
@@ -66,39 +68,22 @@ def save_participants(participants):
         )
 
 
-def add_participant(prenom, email=""):
-    """
-    Ajoute un participant avec son prénom et son adresse e-mail.
-    """
 
-    prenom = prenom.strip()
-    email = email.strip()
-
-    if not prenom:
-        raise ValueError("Le prénom est obligatoire.")
-
-    if email and ("@" not in email or "." not in email.split("@")[-1]):
-        raise ValueError("L'adresse e-mail est invalide.")
-
+def add_participant(prenom, email="", telephone=""):
     participants = load_participants()
 
-    # Vérification des doublons de prénom
-    if any(
-        p["prenom"].casefold() == prenom.casefold()
-        for p in participants
-    ):
+    if any(p["prenom"].casefold() == prenom.casefold()
+           for p in participants):
         raise ValueError("Ce participant existe déjà.")
 
-    participant = {
+    participants.append({
         "prenom": prenom,
-        "email": email
-    }
-
-    participants.append(participant)
+        "email": email,
+        "telephone": telephone
+    })
 
     save_participants(participants)
 
-    return participant
 
 
 def remove_participant(prenom):
@@ -147,9 +132,10 @@ def import_participants(csv_content):
 
         prenom = (row.get("prenom") or "").strip()
         email = (row.get("email") or "").strip()
+        telephone = (row.get("telephone") or "").strip()
 
         try:
-            add_participant(prenom, email)
+            add_participant(prenom, email, telephone)
             imported += 1
 
         except ValueError:

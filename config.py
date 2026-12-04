@@ -23,3 +23,8 @@ class Config:
     # Configuration administrateur existante
     ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
     ADMIN_PASSWORD_HASH = os.getenv("ADMIN_PASSWORD_HASH")
+
+    #Configuration TextBee
+    TEXTBEE_API_KEY = os.getenv("TEXTBEE_API_KEY")
+    TEXTBEE_DEVICE_ID = os.getenv("TEXTBEE_DEVICE_ID")
+    TEXTBEE_BASE_URL = "https://api.textbee.dev/api/v1"

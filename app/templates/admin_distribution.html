@@ -42,6 +42,10 @@
         <button type="submit">Envoyer les liens par e-mail</button>
     </form>
 
+    <form method="POST" action="{{ url_for('main.distribute_sms') }}">
+        <button type="submit"> Envoyer les SMS 📱 </button>
+    </form>
+
 {% else %}
 
     <p class="muted">Aucun lien disponible. Lance d'abord un tirage.</p>

@@ -230,3 +230,7 @@ generate_password.py
 data/*
 
 *.csv
+
+secrets.txt
+
+test_sms.py

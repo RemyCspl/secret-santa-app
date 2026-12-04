@@ -1,37 +1,26 @@
-{% extends "base.html" %}
+<h1>Résultat de la distribution {{ distribution_type }}</h1>
 
-{% block title %}Résultat de la distribution{% endblock %}
+<p>Nombre de participants : {{ total }}</p>
+<p>Demandes acceptées : {{ sent }}</p>
+<p>Numéros manquants : {{ missing_phone }}</p>
+<p>Erreurs : {{ errors }}</p>
 
-{% block content %}
+<table>
+    <thead>
+        <tr>
+            <th>Participant</th>
+            <th>Statut</th>
+            <th>Message</th>
+        </tr>
+    </thead>
 
-<h2>Résultat de la distribution</h2>
-
-{% for item in statuses %}
-
-    <div class="distribution-item status-row">
-
-        <strong>{{ item.name }}</strong>
-
-        {% if item.status == "sent" %}
-
-            <span class="badge badge-ok">Envoyé</span>
-
-        {% elif item.status == "missing_email" %}
-
-            <span class="badge badge-warn">Adresse e-mail manquante</span>
-
-        {% else %}
-
-            <span class="badge badge-err">Erreur d'envoi</span>
-
-        {% endif %}
-
-    </div>
-
-{% endfor %}
-
-<a class="btn btn-secondary back" href="{{ url_for('main.admin_distribution') }}">
-    Retour à la distribution
-</a>
-
-{% endblock %}
+    <tbody>
+        {% for status in statuses %}
+        <tr>
+            <td>{{ status.prenom }}</td>
+            <td>{{ status.status }}</td>
+            <td>{{ status.message }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

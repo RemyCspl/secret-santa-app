@@ -19,6 +19,7 @@
     <form method="POST" action="{{ url_for('main.participants_page') }}" class="form-inline">
         <input type="text" name="prenom" placeholder="Prénom" aria-label="Prénom" required>
         <input type="email" name="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" required>
+        <input type="tel" id="telephone" name="telephone" placeholder="+33612345678" aria-label="Numéro de téléphone" required>
         <button type="submit">Ajouter</button>
     </form>
 </section>

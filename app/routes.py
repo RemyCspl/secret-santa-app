@@ -52,6 +52,8 @@ from app.services.wishlists import (
     WISHLISTS_DIR
 )
 
+from app.services.sms import distribute_by_sms
+
 
 main = Blueprint("main", __name__)
 
@@ -80,9 +82,10 @@ def participants_page():
 
         prenom = request.form.get("prenom")
         email = request.form.get("email")
+        telephone = request.form.get("telephone", "").strip()
 
         try:
-            add_participant(prenom, email)
+            add_participant(prenom, email, telephone)
             flash("Participant ajouté !", "success")
 
         except ValueError as error:
@@ -520,4 +523,33 @@ def download_wishlist(token):
         mimetype="application/pdf",
         as_attachment=True,
         download_name=original_name
+    )
+
+
+@main.route("/admin/distribution/sms", methods=["POST"])
+@admin_required
+def distribute_sms():
+
+    draw_data = load_draw()
+
+    if not draw_data or not draw_data.get("access_tokens"):
+        flash("Aucun tirage disponible.", "error")
+        return redirect(url_for("main.admin_distribution"))
+
+    statuses = distribute_by_sms(draw_data)
+
+    sent = sum(s["status"] == "sent" for s in statuses)
+    missing_phone = sum(
+        s["status"] == "missing_phone" for s in statuses
+    )
+    errors = sum(s["status"] == "error" for s in statuses)
+
+    return render_template(
+        "admin_distribution_status.html",
+        statuses=statuses,
+        sent=sent,
+        missing_phone=missing_phone,
+        errors=errors,
+        total=len(statuses),
+        distribution_type="SMS"
     )
