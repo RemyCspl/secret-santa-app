@@ -8,65 +8,68 @@
 
 <h3>Correspondance des numéros</h3>
 
-<table>
-    <thead>
-        <tr>
-            <th>Participant</th>
-            <th>Numéro</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        {% for name, number in correspondence.items() %}
+<div class="table-wrap">
+    <table>
+        <thead>
             <tr>
-                <td>{{ name }}</td>
-                <td>{{ number }}</td>
+                <th>Participant</th>
+                <th>Numéro</th>
             </tr>
-        {% endfor %}
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            {% for name, number in correspondence.items() %}
+                <tr>
+                    <td>{{ name }}</td>
+                    <td>{{ number }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 
 <h3>Attributions nominatives</h3>
 
-<table>
-    <thead>
-        <tr>
-            <th>Donneur</th>
-            <th>Destinataire</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        {% for giver, recipient in results.items() %}
+<div class="table-wrap">
+    <table>
+        <thead>
             <tr>
-                <td>{{ giver }}</td>
-                <td>{{ recipient }}</td>
+                <th>Donneur</th>
+                <th>Destinataire</th>
             </tr>
-        {% endfor %}
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            {% for giver, recipient in results.items() %}
+                <tr>
+                    <td>{{ giver }}</td>
+                    <td>{{ recipient }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 
 <h3>Attributions anonymisées</h3>
 
-<table>
-    <thead>
-        <tr>
-            <th>Donneur</th>
-            <th>Destinataire</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        {% for giver, recipient in anonymous_results.items() %}
+<div class="table-wrap">
+    <table>
+        <thead>
             <tr>
-                <td>{{ giver }}</td>
-                <td>{{ recipient }}</td>
+                <th>Donneur</th>
+                <th>Destinataire</th>
             </tr>
-        {% endfor %}
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            {% for giver, recipient in anonymous_results.items() %}
+                <tr>
+                    <td>{{ giver }}</td>
+                    <td>{{ recipient }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 
-<a href="{{ url_for('main.admin_dashboard') }}">
+<a class="btn btn-secondary" href="{{ url_for('main.admin_dashboard') }}">
     Retour au tableau de bord
 </a>
 

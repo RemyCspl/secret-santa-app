@@ -8,7 +8,7 @@
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
-        <p class="{{ category }}">{{ message }}</p>
+        <p class="flash {{ category }}">{{ message }}</p>
     {% endfor %}
 {% endwith %}
 
@@ -16,27 +16,28 @@
 
     <p>Voici les résultats anonymisés :</p>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Donneur</th>
-                <th>Destinataire</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            {% for giver, recipient in results.items() %}
+    <div class="table-wrap">
+        <table>
+            <thead>
                 <tr>
-                    <td>{{ giver }}</td>
-                    <td>{{ recipient }}</td>
+                    <th>Donneur</th>
+                    <th>Destinataire</th>
                 </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                {% for giver, recipient in results.items() %}
+                    <tr>
+                        <td>{{ giver }}</td>
+                        <td>{{ recipient }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
 {% else %}
 
-    <p>Aucun tirage disponible.</p>
+    <p class="muted">Aucun tirage disponible pour le moment.</p>
 
 {% endif %}
 

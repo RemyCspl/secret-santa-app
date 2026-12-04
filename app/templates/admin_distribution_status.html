@@ -1,26 +1,28 @@
 {% extends "base.html" %}
 
+{% block title %}Résultat de la distribution{% endblock %}
+
 {% block content %}
 
-<h1>Résultat de la distribution</h1>
+<h2>Résultat de la distribution</h2>
 
 {% for item in statuses %}
 
-    <div class="distribution-item">
+    <div class="distribution-item status-row">
 
         <strong>{{ item.name }}</strong>
 
         {% if item.status == "sent" %}
 
-            <span>Envoyé</span>
+            <span class="badge badge-ok">Envoyé</span>
 
         {% elif item.status == "missing_email" %}
 
-            <span>Adresse e-mail manquante</span>
+            <span class="badge badge-warn">Adresse e-mail manquante</span>
 
         {% else %}
 
-            <span>Erreur d'envoi</span>
+            <span class="badge badge-err">Erreur d'envoi</span>
 
         {% endif %}
 
@@ -28,7 +30,7 @@
 
 {% endfor %}
 
-<a href="{{ url_for('main.admin_distribution') }}">
+<a class="btn btn-secondary back" href="{{ url_for('main.admin_distribution') }}">
     Retour à la distribution
 </a>
 

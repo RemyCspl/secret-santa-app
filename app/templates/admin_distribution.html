@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 
+{% block title %}Distribution - Secret Santa{% endblock %}
+
 {% block content %}
 
-<h1>Distribution des résultats</h1>
+<h2>Distribution des résultats</h2>
 
 <p>Voici les liens individuels à transmettre aux participants.</p>
 
@@ -14,35 +16,41 @@
 
             <h3>{{ link.name }}</h3>
 
-            <input
-                type="text"
-                value="{{ link.url }}"
-                readonly
-                id="link-{{ loop.index }}"
-            >
+            <div class="link-row">
+                <input
+                    type="text"
+                    value="{{ link.url }}"
+                    readonly
+                    id="link-{{ loop.index }}"
+                    aria-label="Lien de {{ link.name }}"
+                >
 
-            <button
-                type="button"
-                onclick="copyLink('link-{{ loop.index }}')"
-            >
-                Copier le lien
-            </button>
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    onclick="copyLink('link-{{ loop.index }}')"
+                >
+                    Copier le lien
+                </button>
+            </div>
 
         </div>
 
     {% endfor %}
 
     <form method="POST" action="{{ url_for('main.distribute_email') }}">
-        <button type="submit">
-            Envoyer les liens par e-mail
-        </button>
+        <button type="submit">Envoyer les liens par e-mail</button>
     </form>
 
 {% else %}
 
-    <p>Aucun lien disponible.</p>
+    <p class="muted">Aucun lien disponible. Lance d'abord un tirage.</p>
 
 {% endif %}
+
+<a class="back" href="{{ url_for('main.admin_dashboard') }}">
+    Retour au tableau de bord
+</a>
 
 <script>
     function copyLink(id) {

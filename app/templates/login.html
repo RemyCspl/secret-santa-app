@@ -8,33 +8,23 @@
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
-        <p class="{{ category }}">{{ message }}</p>
+        <p class="flash {{ category }}">{{ message }}</p>
     {% endfor %}
 {% endwith %}
 
-<form method="POST">
+<form method="POST" class="form-stack">
 
-    <div>
-        <label>Identifiant</label>
-        <input
-            type="text"
-            name="username"
-            required
-        >
+    <div class="field">
+        <label for="username">Identifiant</label>
+        <input type="text" id="username" name="username" autocomplete="username" required>
     </div>
 
-    <div>
-        <label>Mot de passe</label>
-        <input
-            type="password"
-            name="password"
-            required
-        >
+    <div class="field">
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
     </div>
 
-    <button type="submit">
-        Se connecter
-    </button>
+    <button type="submit">Se connecter</button>
 
 </form>
 

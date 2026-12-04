@@ -6,51 +6,59 @@
 
 <h2>Tableau de bord administrateur</h2>
 
-<h3>Gestion des participants</h3>
+<section>
+    <h3>Participants</h3>
 
-<p>
-    Participants enregistrés :
-    {{ participants|length }}
-</p>
+    <p class="stat">
+        <b>{{ participants|length }}</b> participants enregistrés
+    </p>
 
-<a href="{{ url_for('main.participants_page') }}">
-    Gérer les participants
-</a>
-
-<hr>
-
-<h3>Gestion du tirage</h3>
-
-{% if draw_exists %}
-
-    <p>Un tirage existe actuellement.</p>
-
-    <a href="{{ url_for('main.admin_results') }}">
-        Consulter les résultats complets
-    </a>
-
-{% else %}
-
-    <p>Aucun tirage n'a encore été effectué.</p>
-
-{% endif %}
+    <div class="actions">
+        <a class="btn" href="{{ url_for('main.participants_page') }}">
+            Gérer les participants
+        </a>
+        <a class="btn btn-secondary" href="{{ url_for('main.admin_restrictions') }}">
+            Gérer les restrictions
+        </a>
+        <a class="btn btn-secondary" href="{{ url_for('main.admin_wishlists') }}">
+            Gérer les listes de cadeaux
+        </a>
+    </div>
+</section>
 
 <hr>
 
-<a href="{{ url_for('main.admin_distribution') }}">
-    Distribuer les résultats
-</a>
+<section>
+    <h3>Tirage</h3>
 
-<a href="{{ url_for('main.admin_restrictions') }}">
-    Gérer les restrictions
-</a>
+    {% if draw_exists %}
 
-<a href="{{ url_for('main.admin_wishlists') }}">
-    Gérer les listes de cadeaux
-</a>
+        <p>Un tirage existe actuellement.</p>
+
+        <div class="actions">
+            <a class="btn btn-secondary" href="{{ url_for('main.admin_results') }}">
+                Consulter les résultats complets
+            </a>
+            <a class="btn" href="{{ url_for('main.admin_distribution') }}">
+                Distribuer les résultats
+            </a>
+        </div>
+
+    {% else %}
+
+        <p class="muted">Aucun tirage n'a encore été effectué.</p>
+
+        <a class="btn" href="{{ url_for('main.admin_distribution') }}">
+            Distribuer les résultats
+        </a>
+
+    {% endif %}
+</section>
+
+<hr>
 
 <form method="POST" action="{{ url_for('main.logout') }}">
-    <button type="submit">Se déconnecter</button>
+    <button type="submit" class="btn-secondary">Se déconnecter</button>
 </form>
 
 {% endblock %}

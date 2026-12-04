@@ -6,26 +6,25 @@
 
 <h2>Bienvenue sur Secret Santa !</h2>
 
-<p>Organisez facilement votre tirage au sort.</p>
+<p class="lead">Organisez facilement votre tirage au sort.</p>
 
-<a href="{{ url_for('main.participants_page') }}">
-    Gérer les participants
-</a>
+<div class="card-grid">
 
-<section>
-    <h3>Administration</h3>
-
-    <a href="{{ url_for('main.login') }}">
-        Accéder à l'administration
+    <a class="card" href="{{ url_for('main.participants_page') }}">
+        <strong>Participants</strong>
+        <span>Ajouter, importer ou retirer des participants.</span>
     </a>
-</section>
 
-<section>
-    <h3>Résultats</h3>
-
-    <a href="{{ url_for('main.results') }}">
-        Consulter les résultats anonymisés
+    <a class="card" href="{{ url_for('main.results') }}">
+        <strong>Résultats</strong>
+        <span>Consulter les résultats anonymisés.</span>
     </a>
-</section>
+
+    <a class="card" href="{{ url_for('main.login') }}">
+        <strong>Administration</strong>
+        <span>Gérer le tirage et la distribution.</span>
+    </a>
+
+</div>
 
 {% endblock %}

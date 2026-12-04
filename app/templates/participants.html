@@ -8,7 +8,7 @@
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
-        <p class="{{ category }}">{{ message }}</p>
+        <p class="flash {{ category }}">{{ message }}</p>
     {% endfor %}
 {% endwith %}
 
@@ -16,11 +16,9 @@
 <section>
     <h3>Ajouter un participant</h3>
 
-    <form method="POST" action="{{ url_for('main.participants_page') }}">
-        <input type="text" name="prenom" placeholder="Prénom" required>
-
-        <input type="email" name="email" placeholder="Adresse e-mail" required>       
-
+    <form method="POST" action="{{ url_for('main.participants_page') }}" class="form-inline">
+        <input type="text" name="prenom" placeholder="Prénom" aria-label="Prénom" required>
+        <input type="email" name="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" required>
         <button type="submit">Ajouter</button>
     </form>
 </section>
@@ -29,19 +27,13 @@
 <section>
     <h3>Importer des participants</h3>
 
-    <form
-        method="POST"
-        action="{{ url_for('main.import_csv') }}"
-        enctype="multipart/form-data"
-    >
-        <input
-            type="file"
-            name="file"
-            accept=".csv"
-            required
-        >
-
-        <button type="submit">Importer</button>
+    <form method="POST"
+          action="{{ url_for('main.import_csv') }}"
+          enctype="multipart/form-data">
+        <div class="field">
+            <input type="file" name="file" accept=".csv" aria-label="Fichier CSV" required>
+        </div>
+        <button type="submit" class="btn-secondary">Importer le fichier</button>
     </form>
 </section>
 
@@ -51,28 +43,25 @@
 
     {% if participants %}
 
-        <ul>
+        <ul class="list">
             {% for participant in participants %}
                 <li>
-                    {{ participant }}
+                    <span>{{ participant }}</span>
 
-                    <form
-                        method="POST"
-                        action="{{ url_for('main.delete_participant', name=participant) }}"
-                        style="display:inline"
-                    >
-                        <button type="submit">Supprimer</button>
+                    <form method="POST"
+                          action="{{ url_for('main.delete_participant', name=participant) }}">
+                        <button type="submit" class="btn-danger btn-small">Supprimer</button>
                     </form>
                 </li>
             {% endfor %}
         </ul>
 
     {% else %}
-        <p>Aucun participant enregistré.</p>
+        <p class="muted">Aucun participant enregistré. Ajoutez-en un ci-dessus ou importez un fichier CSV.</p>
     {% endif %}
-
 </section>
 
+<hr>
 
 <section>
     <h3>Lancer le tirage au sort</h3>
@@ -80,20 +69,16 @@
     {% if participants|length >= 2 %}
 
         <form method="POST" action="{{ url_for('main.draw') }}">
-            <button type="submit">
-                🎁 Lancer le tirage
-            </button>
+            <button type="submit">🎁 Lancer le tirage</button>
         </form>
 
     {% else %}
 
-        <p>
-            Il faut au moins deux participants
-            pour lancer le tirage.
+        <p class="muted">
+            Il faut au moins deux participants pour lancer le tirage.
         </p>
 
     {% endif %}
 </section>
-
 
 {% endblock %}

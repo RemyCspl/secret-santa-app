@@ -1,142 +1,120 @@
-
 {% extends "base.html" %}
+
+{% block title %}Listes de cadeaux - Secret Santa{% endblock %}
 
 {% block content %}
 
-<h1>Gestion des listes de cadeaux</h1>
+<h2>Gestion des listes de cadeaux</h2>
 
-<p>
-    Associe un fichier PDF à chaque participant.
-</p>
+<p>Associe un fichier PDF à chaque participant.</p>
 
-<h2>Ajouter une liste de cadeaux</h2>
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p class="flash {{ category }}">{{ message }}</p>
+    {% endfor %}
+{% endwith %}
 
-<form
-    method="POST"
-    action="{{ url_for('main.admin_add_wishlist') }}"
-    enctype="multipart/form-data"
->
+<section>
+    <h3>Ajouter une liste de cadeaux</h3>
 
-    <label for="participant">
-        Participant
-    </label>
-
-    <select name="participant" id="participant" required>
-        <option value="">Choisir un participant</option>
-
-        {% for participant in participants %}
-            <option value="{{ participant.prenom }}">
-                {{ participant.prenom }}
-            </option>
-        {% endfor %}
-
-    </select>
-
-    <label for="wishlist">
-        Fichier PDF
-    </label>
-
-    <input
-        type="file"
-        name="wishlist"
-        id="wishlist"
-        accept=".pdf,application/pdf"
-        required
+    <form
+        method="POST"
+        action="{{ url_for('main.admin_add_wishlist') }}"
+        enctype="multipart/form-data"
+        class="form-stack"
     >
 
-    <button type="submit">
-        Enregistrer la liste
-    </button>
+        <div class="field">
+            <label for="participant">Participant</label>
+            <select name="participant" id="participant" required>
+                <option value="">Choisir un participant</option>
+                {% for participant in participants %}
+                    <option value="{{ participant.prenom }}">{{ participant.prenom }}</option>
+                {% endfor %}
+            </select>
+        </div>
 
-    <p class="form-help">
-        Si une liste existe déjà pour ce participant,
-        elle sera automatiquement remplacée.
-    </p>
+        <div class="field">
+            <label for="wishlist">Fichier PDF</label>
+            <input
+                type="file"
+                name="wishlist"
+                id="wishlist"
+                accept=".pdf,application/pdf"
+                required
+            >
+        </div>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}
-        <p class="{{ category }}">{{ message }}</p>
-    {% endfor %}
-    {% endwith %}
+        <button type="submit">Enregistrer la liste</button>
 
-</form>
+        <p class="form-help">
+            Si une liste existe déjà pour ce participant, elle sera automatiquement remplacée.
+        </p>
 
+    </form>
+</section>
 
+<section>
+    <h3>État des listes de cadeaux</h3>
 
-<h2>État des listes de cadeaux</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Participant</th>
+                    <th>Statut</th>
+                    <th>Document</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-<table>
-    <thead>
-        <tr>
-            <th>Participant</th>
-            <th>Statut</th>
-            <th>Document</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+            <tbody>
+                {% for participant in participants_status %}
+                    <tr>
+                        <td>{{ participant.prenom }}</td>
 
-    <tbody>
+                        <td>
+                            {% if participant.has_wishlist %}
+                                <span class="badge badge-ok">Liste disponible</span>
+                            {% else %}
+                                <span class="badge badge-warn">Aucune liste</span>
+                            {% endif %}
+                        </td>
 
-        {% for participant in participants_status %}
+                        <td>
+                            {% if participant.has_wishlist %}
+                                {{ participant.wishlist.original_name }}
+                            {% else %}
+                                <span class="muted">-</span>
+                            {% endif %}
+                        </td>
 
-            <tr>
-                <td>{{ participant.prenom }}</td>
+                        <td>
+                            {% if participant.has_wishlist %}
 
-                <td>
-                    {% if participant.has_wishlist %}
-                        <span class="status-success">
-                            Liste disponible
-                        </span>
-                    {% else %}
-                        <span class="status-warning">
-                            Aucune liste
-                        </span>
-                    {% endif %}
-                </td>
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('main.admin_delete_wishlist') }}"
+                                >
+                                    <input type="hidden" name="participant" value="{{ participant.prenom }}">
+                                    <button type="submit" class="btn-danger btn-small">Supprimer</button>
+                                </form>
 
-                <td>
-                    {% if participant.has_wishlist %}
-                        {{ participant.wishlist.original_name }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </td>
+                            {% else %}
 
-                <td>
-                    {% if participant.has_wishlist %}
+                                <span class="muted">Importer un PDF ci-dessus</span>
 
-                        <form
-                            method="POST"
-                            action="{{ url_for('main.admin_delete_wishlist') }}"
-                        >
-                            <input
-                                type="hidden"
-                                name="participant"
-                                value="{{ participant.prenom }}"
-                            >
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 
-                            <button type="submit">
-                                Supprimer
-                            </button>
-                        </form>
-
-                    {% else %}
-
-                        <span>Importer un PDF ci-dessus</span>
-
-                    {% endif %}
-                </td>
-            </tr>
-
-        {% endfor %}
-
-    </tbody>
-</table>
-
-
-
-<a href="{{ url_for('main.admin_results') }}">
-    Retour à l'administration
+<a class="btn btn-secondary back" href="{{ url_for('main.admin_dashboard') }}">
+    Retour au tableau de bord
 </a>
 
 {% endblock %}
