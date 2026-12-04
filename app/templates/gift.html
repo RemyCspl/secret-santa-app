@@ -18,6 +18,46 @@
 
         <p>Garde ce résultat secret ! 🤫</p>
 
+
+        {% if wishlist %}
+
+            <section class="wishlist-container">
+
+                <h2>Sa liste de cadeaux 🎁</h2>
+
+                <p>
+                    Voici la liste de souhaits de {{ recipient }}.
+                </p>
+
+                <iframe
+                    src="{{ url_for('main.view_wishlist', token=request.view_args['token']) }}"
+                    width="100%"
+                    height="600"
+                    title="Liste de cadeaux de {{ recipient }}"
+                ></iframe>
+
+                <a
+                    href="{{ url_for('main.download_wishlist', token=request.view_args['token']) }}"
+                    class="download-button"
+                >
+                    Télécharger la liste de cadeaux
+                </a>
+
+            </section>
+
+        {% else %}
+
+            <section class="wishlist-container">
+                <h2>Liste de cadeaux</h2>
+
+                <p>
+                    {{ recipient }} n'a pas encore ajouté de liste de cadeaux.
+                </p>
+            </section>
+
+        {% endif %}
+
+
     {% else %}
 
         <h1>Tirage introuvable</h1>

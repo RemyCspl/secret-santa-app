@@ -1,0 +1,142 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Gestion des listes de cadeaux</h1>
+
+<p>
+    Associe un fichier PDF à chaque participant.
+</p>
+
+<h2>Ajouter une liste de cadeaux</h2>
+
+<form
+    method="POST"
+    action="{{ url_for('main.admin_add_wishlist') }}"
+    enctype="multipart/form-data"
+>
+
+    <label for="participant">
+        Participant
+    </label>
+
+    <select name="participant" id="participant" required>
+        <option value="">Choisir un participant</option>
+
+        {% for participant in participants %}
+            <option value="{{ participant.prenom }}">
+                {{ participant.prenom }}
+            </option>
+        {% endfor %}
+
+    </select>
+
+    <label for="wishlist">
+        Fichier PDF
+    </label>
+
+    <input
+        type="file"
+        name="wishlist"
+        id="wishlist"
+        accept=".pdf,application/pdf"
+        required
+    >
+
+    <button type="submit">
+        Enregistrer la liste
+    </button>
+
+    <p class="form-help">
+        Si une liste existe déjà pour ce participant,
+        elle sera automatiquement remplacée.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <p class="{{ category }}">{{ message }}</p>
+    {% endfor %}
+    {% endwith %}
+
+</form>
+
+
+
+<h2>État des listes de cadeaux</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Participant</th>
+            <th>Statut</th>
+            <th>Document</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for participant in participants_status %}
+
+            <tr>
+                <td>{{ participant.prenom }}</td>
+
+                <td>
+                    {% if participant.has_wishlist %}
+                        <span class="status-success">
+                            Liste disponible
+                        </span>
+                    {% else %}
+                        <span class="status-warning">
+                            Aucune liste
+                        </span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if participant.has_wishlist %}
+                        {{ participant.wishlist.original_name }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if participant.has_wishlist %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('main.admin_delete_wishlist') }}"
+                        >
+                            <input
+                                type="hidden"
+                                name="participant"
+                                value="{{ participant.prenom }}"
+                            >
+
+                            <button type="submit">
+                                Supprimer
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <span>Importer un PDF ci-dessus</span>
+
+                    {% endif %}
+                </td>
+            </tr>
+
+        {% endfor %}
+
+    </tbody>
+</table>
+
+
+
+<a href="{{ url_for('main.admin_results') }}">
+    Retour à l'administration
+</a>
+
+{% endblock %}

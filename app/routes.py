@@ -5,8 +5,12 @@ from flask import (
     redirect,
     url_for,
     flash,
-    session
+    session,
+    send_file,
+    abort
 )
+
+from pathlib import Path
 
 from app.services.participants import (
     load_participants,
@@ -37,8 +41,19 @@ from app.services.distribution import generate_access_tokens, get_gift_for_token
 
 from app.services.restrictions import load_restrictions
 
-main = Blueprint("main", __name__)
+from app.services.wishlists import (
+    load_wishlists,
+    add_wishlist,
+    delete_wishlist
+)
 
+from app.services.wishlists import (
+    load_wishlists,
+    WISHLISTS_DIR
+)
+
+
+main = Blueprint("main", __name__)
 
 @main.route("/")
 def index():
@@ -243,21 +258,21 @@ def individual_result(token):
     giver = draw_data.get("access_tokens", {}).get(token)
 
     if giver is None:
-        return render_template(
-            "gift.html",
-            giver=None,
-            recipient=None
-        )
+        abort(404)
 
-    recipient = get_gift_for_token(
-        draw_data,
-        token
-    )
+    recipient = get_gift_for_token(draw_data, token)
+
+    if recipient is None:
+        abort(404)
+
+    # Récupérer la liste de cadeaux du destinataire
+    wishlist = load_wishlists().get(recipient)
 
     return render_template(
         "gift.html",
         giver=giver,
-        recipient=recipient
+        recipient=recipient,
+        wishlist=wishlist
     )
 
 @main.route("/admin/distribution")
@@ -377,3 +392,132 @@ def admin_delete_restriction():
         flash("Restriction introuvable.", "error")
 
     return redirect(url_for("main.admin_restrictions"))
+
+@main.route("/admin/wishlists")
+@admin_required
+def admin_wishlists():
+
+    participants = load_participants()
+    wishlists = load_wishlists()
+
+    participants_status = []
+
+    for participant in participants:
+
+        prenom = participant["prenom"]
+        wishlist = wishlists.get(prenom)
+
+        participants_status.append({
+            "prenom": prenom,
+            "has_wishlist": wishlist is not None,
+            "wishlist": wishlist
+        })
+
+    return render_template(
+        "admin_wishlists.html",
+        participants_status=participants_status,
+        participants=participants,
+        wishlists=wishlists
+    )
+
+@main.route("/admin/wishlists/add", methods=["POST"])
+@admin_required
+def admin_add_wishlist():
+
+    participant_name = request.form.get("participant", "").strip()
+    uploaded_file = request.files.get("wishlist")
+
+    try:
+        add_wishlist(participant_name, uploaded_file)
+
+        flash(
+            f"La liste de cadeaux de {participant_name} a été enregistrée.",
+            "success"
+        )
+
+    except ValueError as error:
+        flash(str(error), "error")
+
+    except Exception:
+        flash(
+            "Une erreur est survenue lors de l'enregistrement du fichier.",
+            "error"
+        )
+
+    return redirect(url_for("main.admin_wishlists"))
+
+@main.route("/admin/wishlists/delete", methods=["POST"])
+@admin_required
+def admin_delete_wishlist():
+
+    participant_name = request.form.get("participant", "").strip()
+
+    if delete_wishlist(participant_name):
+        flash("La liste de cadeaux a été supprimée.", "success")
+    else:
+        flash("Aucune liste de cadeaux trouvée.", "error")
+
+    return redirect(url_for("main.admin_wishlists"))
+
+def get_authorized_wishlist(token):
+
+    draw_data = load_draw() or {}
+
+    # Vérifier le token
+    giver = draw_data.get("access_tokens", {}).get(token)
+
+    if giver is None:
+        abort(404)
+
+    # Retrouver le destinataire
+    recipient = draw_data.get("results", {}).get(giver)
+
+    if recipient is None:
+        abort(404)
+
+    # Récupérer sa liste de cadeaux
+    wishlist = load_wishlists().get(recipient)
+
+    if not wishlist:
+        abort(404)
+
+    # Vérifier le nom du fichier stocké
+    filename = wishlist.get("filename", "")
+
+    if Path(filename).name != filename or not filename.lower().endswith(".pdf"):
+        abort(404)
+
+    filepath = WISHLISTS_DIR / filename
+
+    if not filepath.is_file():
+        abort(404)
+
+    original_name = Path(
+        wishlist.get("original_name", "liste_cadeaux.pdf")
+    ).name
+
+    return filepath, original_name
+
+@main.route("/gift/<token>/wishlist")
+def view_wishlist(token):
+
+    filepath, original_name = get_authorized_wishlist(token)
+
+    return send_file(
+        filepath,
+        mimetype="application/pdf",
+        as_attachment=False,
+        download_name=original_name
+    )
+
+@main.route("/gift/<token>/wishlist/download")
+def download_wishlist(token):
+
+    filepath, original_name = get_authorized_wishlist(token)
+
+    return send_file(
+        filepath,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=original_name
+    )

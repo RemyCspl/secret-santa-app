@@ -229,4 +229,4 @@ generate_password.py
 
 data/*
 
-test.csv
+*.csv
