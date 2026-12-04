@@ -21,14 +21,21 @@ from app.services.draw import (
     load_draw
 )
 
+from app.services.restrictions import (
+    load_restrictions,
+    add_restriction,
+    remove_restriction
+)
+
 from app.services.anonymization import generate_anonymous_numbers
 
 from functools import wraps
 
 from app.services.auth import authenticate
 
-from app.services.distribution import generate_access_tokens, get_gift_for_token
+from app.services.distribution import generate_access_tokens, get_gift_for_token, distribute_by_email
 
+from app.services.restrictions import load_restrictions
 
 main = Blueprint("main", __name__)
 
@@ -52,24 +59,27 @@ def admin_required(function):
 
 @main.route("/participants", methods=["GET", "POST"])
 @admin_required
-def participants():
+def participants_page():
 
     if request.method == "POST":
-        name = request.form.get("name", "")
+
+        prenom = request.form.get("prenom")
+        email = request.form.get("email")
 
         try:
-            add_participant(name)
-            flash("Participant ajouté avec succès.", "success")
+            add_participant(prenom, email)
+            flash("Participant ajouté !", "success")
+
         except ValueError as error:
             flash(str(error), "error")
 
-        return redirect(url_for("main.participants"))
+        return redirect(url_for("main.participants_page"))
 
-    participants_list = load_participants()
+    participants = load_participants()
 
     return render_template(
         "participants.html",
-        participants=participants_list
+        participants=participants
     )
 
 
@@ -81,11 +91,11 @@ def import_csv():
 
     if not uploaded_file or not uploaded_file.filename:
         flash("Veuillez sélectionner un fichier.", "error")
-        return redirect(url_for("main.participants"))
+        return redirect(url_for("main.participants_page"))
 
     if not uploaded_file.filename.lower().endswith(".csv"):
         flash("Veuillez importer un fichier CSV.", "error")
-        return redirect(url_for("main.participants"))
+        return redirect(url_for("main.participants_page"))
 
     try:
         content = uploaded_file.read().decode("utf-8-sig")
@@ -95,7 +105,7 @@ def import_csv():
     except (ValueError, UnicodeDecodeError) as error:
         flash(str(error), "error")
 
-    return redirect(url_for("main.participants"))
+    return redirect(url_for("main.participants_page"))
 
 
 @main.route("/participants/delete/<name>", methods=["POST"])
@@ -108,7 +118,7 @@ def delete_participant(name):
     except ValueError as error:
         flash(str(error), "error")
 
-    return redirect(url_for("main.participants"))
+    return redirect(url_for("main.participants_page"))
 
 
 @main.route("/draw", methods=["POST"])
@@ -117,15 +127,27 @@ def draw():
 
     participants_list = load_participants()
 
-    try:
-        results = generate_draw(participants_list)
+    participants_names = [
+        participant["prenom"]
+        for participant in participants_list
+    ]
 
-        correspondence = generate_anonymous_numbers(
-            participants_list
+    restrictions = load_restrictions()
+
+    try:
+        results = generate_draw(
+            participants_names,
+            restrictions
         )
 
-        access_tokens = generate_access_tokens(participants_list)
-        
+        correspondence = generate_anonymous_numbers(
+            participants_names
+        )
+
+        access_tokens = generate_access_tokens(
+            participants_names
+        )
+
         save_draw(results, correspondence, access_tokens)
 
         flash(
@@ -215,20 +237,26 @@ def admin_results():
 
 @main.route("/gift/<token>")
 def individual_result(token):
+
     draw_data = load_draw()
 
-    if not draw_data:
-        flash("Aucun tirage n'a été effectué.", "error")
-        return redirect(url_for("main.index"))
+    giver = draw_data.get("access_tokens", {}).get(token)
 
-    recipient = get_gift_for_token(draw_data, token)
+    if giver is None:
+        return render_template(
+            "gift.html",
+            giver=None,
+            recipient=None
+        )
 
-    if recipient is None:
-        flash("Ce lien est invalide.", "error")
-        return redirect(url_for("main.index"))
+    recipient = get_gift_for_token(
+        draw_data,
+        token
+    )
 
     return render_template(
         "gift.html",
+        giver=giver,
         recipient=recipient
     )
 
@@ -259,3 +287,93 @@ def admin_distribution():
         "admin_distribution.html",
         links=links
     )
+
+@main.route("/admin/distribution/email", methods=["POST"])
+@admin_required
+def distribute_email():
+
+    draw_data = load_draw()
+    participants = load_participants()
+
+    if not draw_data:
+        flash("Aucun tirage disponible.", "error")
+        return redirect(url_for("main.admin"))
+
+    statuses = distribute_by_email(
+        draw_data,
+        participants
+    )
+
+    sent = sum(
+        status["status"] == "sent"
+        for status in statuses
+    )
+
+    missing_email = sum(
+        status["status"] == "missing_email"
+        for status in statuses
+    )
+
+    errors = sum(
+        status["status"] == "error"
+        for status in statuses
+    )
+
+    flash(
+        f"{sent} e-mail(s) envoyé(s), "
+        f"{missing_email} participant(s) sans adresse e-mail, "
+        f"{errors} erreur(s).",
+        "success" if errors == 0 and missing_email == 0 else "warning"
+    )
+
+    return render_template(
+        "admin_distribution_status.html",
+        statuses=statuses,
+        sent=sent,
+        missing_email=missing_email,
+        errors=errors,
+        total=len(statuses)
+    )
+
+@main.route("/admin/restrictions")
+@admin_required
+def admin_restrictions():
+
+    participants = load_participants()
+    restrictions = load_restrictions()
+
+    return render_template(
+        "admin_restrictions.html",
+        participants=participants,
+        restrictions=restrictions
+    )
+
+@main.route("/admin/restrictions/add", methods=["POST"])
+@admin_required
+def admin_add_restriction():
+
+    giver = request.form.get("giver", "").strip()
+    forbidden = request.form.get("forbidden", "").strip()
+
+    try:
+        add_restriction(giver, forbidden)
+        flash("Restriction ajoutée avec succès !", "success")
+
+    except ValueError as error:
+        flash(str(error), "error")
+
+    return redirect(url_for("main.admin_restrictions"))
+
+@main.route("/admin/restrictions/delete", methods=["POST"])
+@admin_required
+def admin_delete_restriction():
+
+    giver = request.form.get("giver", "")
+    forbidden = request.form.get("forbidden", "")
+
+    if remove_restriction(giver, forbidden):
+        flash("Restriction supprimée.", "success")
+    else:
+        flash("Restriction introuvable.", "error")
+
+    return redirect(url_for("main.admin_restrictions"))

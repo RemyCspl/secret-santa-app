@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Résultat de la distribution</h1>
+
+{% for item in statuses %}
+
+    <div class="distribution-item">
+
+        <strong>{{ item.name }}</strong>
+
+        {% if item.status == "sent" %}
+
+            <span>Envoyé</span>
+
+        {% elif item.status == "missing_email" %}
+
+            <span>Adresse e-mail manquante</span>
+
+        {% else %}
+
+            <span>Erreur d'envoi</span>
+
+        {% endif %}
+
+    </div>
+
+{% endfor %}
+
+<a href="{{ url_for('main.admin_distribution') }}">
+    Retour à la distribution
+</a>
+
+{% endblock %}

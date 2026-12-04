@@ -1,19 +1,17 @@
 from flask import Flask
+from flask_mail import Mail
 from config import Config
+
+mail = Mail()
 
 def create_app():
     app = Flask(__name__)
 
     app.config.from_object(Config)
 
-    from app.routes import main
-    
-    app.register_blueprint(main)
+    mail.init_app(app)
 
-    app.config.update(
-        SESSION_COOKIE_HTTPONLY=True,
-        SESSION_COOKIE_SAMESITE="Lax",
-        SESSION_COOKIE_SECURE=False
-    )
+    from app.routes import main
+    app.register_blueprint(main)
 
     return app

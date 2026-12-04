@@ -16,13 +16,10 @@
 <section>
     <h3>Ajouter un participant</h3>
 
-    <form method="POST" action="{{ url_for('main.participants') }}">
-        <input
-            type="text"
-            name="name"
-            placeholder="Prénom"
-            required
-        >
+    <form method="POST" action="{{ url_for('main.participants_page') }}">
+        <input type="text" name="prenom" placeholder="Prénom" required>
+
+        <input type="email" name="email" placeholder="Adresse e-mail" required>       
 
         <button type="submit">Ajouter</button>
     </form>

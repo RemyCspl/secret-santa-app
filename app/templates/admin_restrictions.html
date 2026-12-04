@@ -1,0 +1,98 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Gestion des restrictions</h1>
+
+<p>
+    Définis les associations interdites pour le tirage Secret Santa.
+</p>
+
+<h2>Ajouter une restriction</h2>
+
+<form method="POST"
+      action="{{ url_for('main.admin_add_restriction') }}">
+
+    <label for="giver">Participant concerné</label>
+
+    <select name="giver" id="giver" required>
+        <option value="">Choisir un participant</option>
+
+        {% for participant in participants %}
+            <option value="{{ participant.prenom }}">
+                {{ participant.prenom }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <label for="forbidden">Personne interdite</label>
+
+    <select name="forbidden" id="forbidden" required>
+        <option value="">Choisir un participant</option>
+
+        {% for participant in participants %}
+            <option value="{{ participant.prenom }}">
+                {{ participant.prenom }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Ajouter la restriction</button>
+
+</form>
+
+
+<h2>Restrictions existantes</h2>
+
+{% if restrictions %}
+
+    {% for giver, forbidden_list in restrictions.items() %}
+
+        <div class="restriction-group">
+
+            <h3>{{ giver }} ne peut pas tirer :</h3>
+
+            <ul>
+                {% for forbidden in forbidden_list %}
+
+                    <li>
+                        {{ forbidden }}
+
+                        <form method="POST"
+                              action="{{ url_for('main.admin_delete_restriction') }}"
+                              style="display:inline;">
+
+                            <input type="hidden"
+                                   name="giver"
+                                   value="{{ giver }}">
+
+                            <input type="hidden"
+                                   name="forbidden"
+                                   value="{{ forbidden }}">
+
+                            <button type="submit">
+                                Supprimer
+                            </button>
+
+                        </form>
+                    </li>
+
+                {% endfor %}
+            </ul>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>Aucune restriction définie pour le moment.</p>
+
+{% endif %}
+
+<a href="{{ url_for('main.admin_results') }}">
+    Retour à l'administration
+</a>
+
+{% endblock %}

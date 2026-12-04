@@ -2,10 +2,30 @@
 
 {% block content %}
 
-<h1>Ton Secret Santa 🎁</h1>
+<div class="gift-container">
 
-<p>Tu dois offrir un cadeau à :</p>
+    {% if recipient and giver %}
 
-<h2>{{ recipient }}</h2>
+        <h1>Bonjour {{ giver }} ! 🎅</h1>
+
+        <p>Ton tirage Secret Santa est prêt !</p>
+
+        <div class="gift-result">
+            <p>Tu dois offrir un cadeau à :</p>
+
+            <h2>{{ recipient }}</h2>
+        </div>
+
+        <p>Garde ce résultat secret ! 🤫</p>
+
+    {% else %}
+
+        <h1>Tirage introuvable</h1>
+
+        <p>Ce lien est invalide ou ne correspond à aucun tirage.</p>
+
+    {% endif %}
+
+</div>
 
 {% endblock %}
